@@ -1,19 +1,19 @@
-# P5 · Alpha Decay Modeling
+# P5 · Alpha decay modeling
 
-估错一次预测的有效期，会让仓位、换手和净收益损失多少？本阶段仅做研究设计，暂无实证结果。
+How much do errors in a forecast’s useful life change positions, turnover and net returns?
 
-## 首轮合成实验
+## First simulation
 
-模拟快慢两个 AR(1) 信号。固定随机种子、风险预算与初始仓位，在相同路径上比较已知衰减、估计过快、估计过慢和固定持有。计入冲击与持有成本，报告仓位、换手、净收益及相对已知参数策略的风险调整效用损失。配对损失区间跨零时暂不声称存在稳定损失。
+Simulate two AR(1) signals with fast and slow decay. Fix the seed, risk budget and starting position. On the same paths compare known decay, decay estimated too fast, decay estimated too slowly and a fixed holding. Include impact and holding costs. Report positions, turnover, net returns and risk-adjusted utility loss relative to the policy with known parameters. Treat a paired interval crossing zero as inconclusive.
 
-## 信息与交易速度
+## Information and trading speed
 
-竞争者看到相同信号后，做市商是否更早改价？分别改变信息强度、改价速度和下单延迟。固定终点，比较分段收益与累计响应。累计不变而收益前移支持价格提前吸收信息。若零延迟已无净收益，单靠提速无法解释亏损。跨年代失效另验。
+When competitors observe the same signal, do market makers update quotes sooner? Vary signal strength, repricing speed and order latency separately. Hold the endpoint fixed and compare segment returns with the cumulative response. An unchanged total with earlier gains supports faster price discovery. If zero-latency execution already loses money, trading faster cannot fully explain the loss. Test long-run deterioration across market eras separately.
 
-## 交接与边界
+## Interfaces and scope
 
-- 给 P6 同一起点的 1、5、20 交易日累计期望对数收益（小数）、逐日条件期望真值、聚合矩阵和预测噪声协方差。
-- P4 首轮月度预测仅做月度诊断。多期限预测需证券键、模型版本、训练截止、决策与可用时间、入退场、标签到期和不确定性。
-- P2 提供决策时可知的单边成本（bp），按漂移后绝对交易额计费。标注规模、频率与延迟，事后成本另列。
+- Give P6 cumulative expected log returns over 1, 5 and 20 trading days from a common origin in decimal units, daily conditional means, an aggregation matrix and forecast noise covariance.
+- Use P4’s initial monthly forecasts only for monthly diagnostics. Multi-horizon forecasts require the security key, model version, training cutoff, decision and availability timestamps, entry, exit, label maturity and uncertainty.
+- P2 supplies one-way cost estimates in bp available at decision time. For equity portfolios, charge absolute traded notional relative to drifted holdings. Record size, frequency and latency. Store realized costs separately.
 
-历史研究限 1990–2009 年开发、2010–2017 年已看过的复核期。仅用已到期标签，剔除跨界样本，封存 2018–2025 年，排除 2026 年调参。
+Use 1990–2009 for historical development and reserve the previously seen 2010–2017 period for review. Train only on mature labels and exclude targets crossing boundaries. Keep 2018–2025 sealed and exclude 2026 from tuning.

@@ -1,17 +1,18 @@
-# P5 · 信号衰减与持仓
+# P5 · Alpha Decay and Portfolio Choice
 
-当估错预测的有效期限，仓位、换手和净效用会如何变化？
+What happens to turnover and net utility when a trader misjudges how long a forecast will remain useful?
 
-**2026-12-29 · 合成路径**　按零比例费优化后冻结仓位，再收单边 10 bp，固定持仓在本模拟中领先。下一步将比例费直接纳入优化。
+**Simulated paths · 2026-12-29**
 
-[首轮结果与复现命令](RESULTS.md) · [跨组审查](https://github.com/mengmeng12/alpha-research-inputs/blob/main/REVIEW.md)
+A fixed position outperformed the strategy with known decay at a 10 bp one-way fee. We optimized both policies at zero proportional fees and then held them fixed. The next test will include the fee in the optimization.
 
-[研究计划](PLAN.md) · [输入契约](https://github.com/mengmeng12/alpha-research-inputs/blob/main/CONTRACT.md) · [研究协议](https://github.com/mengmeng12/alpha-research-inputs/blob/main/PROTOCOL.md) · [六组进度](https://github.com/mengmeng12/alpha-research-inputs)
+[Results and reproduction steps](RESULTS.md) · [Research plan](PLAN.md) · [Cross-project review](https://github.com/mengmeng12/alpha-research-inputs/blob/main/REVIEW.md)
 
+[Data contract](https://github.com/mengmeng12/alpha-research-inputs/blob/main/CONTRACT.md) · [Study protocol](https://github.com/mengmeng12/alpha-research-inputs/blob/main/PROTOCOL.md) · [Research hub](https://github.com/mengmeng12/alpha-research-inputs)
 
-## 本地复核
+## Run the tests
 
-本轮使用 Python 3.13.5，依赖版本见 [requirements.txt](requirements.txt)。运行不依赖真实数据。P6 直接导入本仓库的 synthetic.py。
+We used Python 3.13.5 with the versions in [requirements.txt](requirements.txt). The simulation runs without market data. P6 imports `synthetic.py` directly.
 
 ```sh
 python -B -m unittest discover -v

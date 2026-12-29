@@ -1,37 +1,41 @@
-# P5 · 合成衰减实验 v1
+# P5 · Simulating errors in alpha decay
 
-2026-12-29 登记。种子 42，8,192 条独立的 20 日路径，单资产合约逐日按对数收益线性结算，初末仓位均为零。每条路径只观察初始状态。主比较为单边 10 bp 下已知衰减相对估计过快的配对效用差，按独立路径计算均值和正态近似 95% 区间。下界不为正时不主张稳定优势。估计过慢、固定仓位及单边 0、5、20 bp 为诊断。
+**2026-12-29 · Simulation v1.** We generated 8,192 independent 20-day paths with seed 42. A single-asset contract pays linearly on daily log returns and starts and ends flat. The strategy observes only the initial state of each path.
 
-## 设计与复核
+The primary comparison is paired utility under known decay minus utility under decay estimated too fast, at a one-way fee of 10 bp. Report a mean and a normal-approximation 95% interval across independent paths. Require a positive lower bound to claim a stable advantage. Slow decay estimates, fixed holdings and one-way fees of 0, 5 and 20 bp are diagnostics.
 
-两个独立平稳 AR(1) 状态的自回归系数为 0.45、0.94，标准差为 10、6 bp。逐日收益等于两状态之和加独立标准差 100 bp 的噪声。初始状态给定时，第 h 日条件均值为各初值乘各自衰减系数的 h−1 次方后求和。估计过快用系数的平方，过慢用平方根。所有策略共享真实条件收益协方差 Σ。
+## Design
 
-在首日一次确定持仓路径 w。净收益为累计线性合约损益减去成本。成本含 1 bp × 交易量平方和、0.25 bp × 仓位平方和及单边费率乘绝对交易量之和，含首尾。日结合约以固定名义单位计量，不作股票权重漂移。效用为净收益减 5 wᵀΣw。各策略在零比例费下最大化各自预期效用，固定策略限制全期同仓。冻结仓位后再加比例费，因此已知衰减策略在收费时也可能落败。
+Two independent stationary AR(1) states have coefficients 0.45 and 0.94 and standard deviations of 10 and 6 bp, respectively. Each daily return is the sum of both states and independent noise with a standard deviation of 100 bp. Given the initial states, the conditional mean on day h is the sum of each initial value multiplied by its coefficient raised to h−1. The fast estimate squares each coefficient. The slow estimate takes its square root. All policies share the true conditional return covariance Σ.
 
-## 每条路径的均值
+Choose the entire holdings path w on day one. Net return equals cumulative contract payoff less three costs. Impact is 1 bp times the sum of squared trades. Carry is 0.25 bp times the sum of squared positions. The proportional fee applies to absolute traded notional, including entry and liquidation. The contract uses fixed notional units with daily settlement and no equity-weight drift. Utility equals net return minus 5 wᵀΣw.
 
-单边 10 bp，仓位为每日绝对值均值，交易量为全程累计。成本、收益和效用按每单位名义的 20 日 bp 计。
+Each policy maximizes its own expected utility at zero proportional fees. The fixed policy maintains a constant position throughout the holding period. We freeze all positions before charging proportional fees, so knowing the true decay law offers no guarantee of optimality once fees apply.
 
-| 策略 | 仓位 | 交易量 | 成本 | 净收益 | 效用 | 已知减本策略的效用差与 95% 区间 |
+## Mean outcomes per path
+
+The one-way fee is 10 bp. Position size is the daily mean absolute holding. Turnover covers the entire path. Costs, net returns and utility are in bp per unit of notional over 20 days.
+
+| Policy | Position size | Turnover | Cost | Net return | Utility | Known minus policy, 95% interval |
 |---|---:|---:|---:|---:|---:|---:|
-| 已知 | 0.284 | 1.648 | 18.27 | 16.85 | 0.39 | 0 |
-| 过快 | 0.190 | 1.595 | 17.48 | 8.80 | −1.12 | 1.51 [0.22, 2.80] |
-| 过慢 | 0.372 | 1.691 | 19.15 | 23.51 | −1.91 | 2.30 [0.96, 3.64] |
-| 固定 | 0.267 | 0.534 | 6.12 | 18.98 | 7.22 | −6.84 [−8.94, −4.73] |
+| Known decay | 0.284 | 1.648 | 18.27 | 16.85 | 0.39 | 0 |
+| Too fast | 0.190 | 1.595 | 17.48 | 8.80 | −1.12 | 1.51 [0.22, 2.80] |
+| Too slow | 0.372 | 1.691 | 19.15 | 23.51 | −1.91 | 2.30 [0.96, 3.64] |
+| Fixed | 0.267 | 0.534 | 6.12 | 18.98 | 7.22 | −6.84 [−8.94, −4.73] |
 
-主比较支持本设定下过快衰减有代价。固定策略凭借低换手超过已知策略。其他单边费率的效用差如下，列顺序同上。
+Under these assumptions, estimating decay too fast reduced utility. Lower turnover helped the fixed policy beat the known-decay policy. The table below reports the same paired utility differences and 95% intervals at other fees.
 
-| 单边 bp | 已知减过快 | 已知减过慢 | 已知减固定 |
+| One-way fee (bp) | Known minus fast | Known minus slow | Known minus fixed |
 |---|---:|---:|---:|
 | 0 | 2.03 [0.75, 3.32] | 1.87 [0.53, 3.21] | 4.30 [2.20, 6.41] |
 | 5 | 1.77 [0.48, 3.06] | 2.08 [0.75, 3.42] | −1.27 [−3.37, 0.83] |
 | 20 | 0.99 [−0.30, 2.28] | 2.73 [1.39, 4.07] | −17.98 [−20.10, −15.86] |
 
-20 bp 下过快损失、5 bp 下固定优势均不确定。区间只反映模拟抽样误差。下一步先把比例费纳入优化，再检验固定策略的优势。尚无对手行为、延迟或实际成交证据。
+The loss from estimating decay too fast at 20 bp and the advantage of fixed holdings at 5 bp are uncertain. Intervals capture simulation sampling error only. The next test will include proportional fees in the optimization and recheck the fixed policy’s advantage. These paths provide no evidence about competitors, latency or actual fills.
 
-## P6 接口与复现
+## P6 interface and reproduction
 
-`make_paths(seed=42, n=256)` 输出逐日条件期望、1/5/20 日累计矩阵 H、带噪累计预测和预测噪声协方差 (7 bp)² HHᵀ + (3 bp)² I。预测噪声与上述交易实验的实际收益扰动分开。使用 Python 3 与 NumPy 运行下列命令。三个测试均通过。
+`make_paths(seed=42, n=256)` returns daily conditional means, the 1/5/20-day cumulative matrix H, noisy cumulative forecasts and forecast noise covariance (7 bp)² HHᵀ + (3 bp)² I. This forecast noise is separate from the realized return shocks in the trading experiment. Run with Python 3 and NumPy. Three tests passed.
 
 ```sh
 python -B -m unittest -v test_synthetic
